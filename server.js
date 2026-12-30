@@ -5,6 +5,23 @@ const fs = require("fs");
 const path = require("path");
 const multer = require("multer");
 const app = express();
+app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, DELETE, OPTIONS"
+    );
+    res.header(
+        "Access-Control-Allow-Headers",
+        "Content-Type"
+    );
+
+    if (req.method === "OPTIONS") {
+        return res.sendStatus(200);
+    }
+
+    next();
+});
 const uploadDir = path.join(__dirname, "uploads");
 
 if (!fs.existsSync(uploadDir)) {
@@ -328,6 +345,9 @@ app.get("/api/students", (req, res) => {
             performance: student.performance,
 
             status: student.status,
+
+subjects: student.subjects || [],
+            
             attendanceRecords: student.attendanceRecords || {},
 
             arrivalTime: student.arrivalTime,
@@ -452,7 +472,35 @@ app.put("/api/students/:studentID", upload.single("photo"), (req, res) => {
             });
 
         }
+        // Allow changing the student ID
+        if (body.id !== undefined) {
 
+            const newID =
+                String(body.id || "").trim();
+
+            if (!newID) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Student ID cannot be empty."
+                });
+            }
+
+            const duplicate = students.some(
+                (item, itemIndex) =>
+                    itemIndex !== index &&
+                    String(item.id || "").trim().toLowerCase() ===
+                    newID.toLowerCase()
+            );
+
+            if (duplicate) {
+                return res.status(409).json({
+                    success: false,
+                    message: "A student with this ID already exists."
+                });
+            }
+
+            student.id = newID;
+        }
         const student = students[index];
 
         if (body.name !== undefined) {
