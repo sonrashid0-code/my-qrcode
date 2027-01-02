@@ -4,15 +4,22 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "db:setup": "node db-setup.cjs",
+    "check": "node --check server.js && node --check auth.js && node --check db-setup.cjs && node --check staff-auth.js && node --check qrcode.min.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^18.0.10",
     "express": "^5.2.1",
-    "multer": "^2.4.0"
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "multer": "^2.4.0",
+    "pg": "^8.23.1"
   }
 }

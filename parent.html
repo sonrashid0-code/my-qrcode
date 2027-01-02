@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -174,7 +174,7 @@
 
         <!-- ================= LOGIN PANEL ================= -->
 
-        <section style="
+        <section id="parentLoginSection" style="
             margin-top:30px;
 
             display:grid;
@@ -241,7 +241,7 @@
                     " class="auto-style1">
 
                         Enter the student's ID and
-                        authorized password to continue.
+                        parent portal password provided by the school.
 
                     </p>
 
@@ -305,7 +305,7 @@
                         font-weight:700;
                     " class="auto-style1">
 
-                        Password
+                        Parent Portal Password
 
                     </label>
 
@@ -568,6 +568,98 @@
         </section>
 
 
+
+        <!-- ================= AUTHENTICATED PARENT DASHBOARD ================= -->
+                <section id="parentDashboard" class="parent-dashboard" hidden>
+
+            <div class="parent-topline">
+                <div>
+                    <span class="parent-eyebrow">AUTHORIZED PARENT VIEW</span>
+                    <p class="parent-school-name">LUWUUBE MUSLIM SEED SECONDARY SCHOOL</p>
+                </div>
+                <button id="parentLogoutBtn" type="button" class="main-button parent-signout">
+                    SIGN OUT
+                </button>
+            </div>
+
+            <div class="parent-cover">
+                <img id="parentCoverImage" alt="Student cover photo" hidden>
+                <div class="parent-cover-overlay"></div>
+                <div class="parent-cover-caption">
+                    <span>STUDENT PROFILE</span>
+                    <span>LEARNERGRID</span>
+                </div>
+            </div>
+
+            <div class="parent-profile-row">
+                <div class="parent-avatar-frame">
+                    <img id="parentProfilePhoto" alt="Student profile photo" hidden>
+                    <div id="parentPhotoFallback" class="parent-photo-fallback">LG</div>
+                </div>
+
+                <div class="parent-profile-info">
+                    <span class="parent-profile-label">STUDENT ACCOUNT</span>
+                    <h2 id="parentStudentName">Student</h2>
+                    <p id="parentStudentClass"></p>
+                    <span class="parent-profile-status">AUTHORIZED RECORD</span>
+                </div>
+            </div>
+
+            <div class="parent-section-heading">
+                <div>
+                    <span>STUDENT OVERVIEW</span>
+                    <p>Attendance, academic progress and school information</p>
+                </div>
+            </div>
+
+            <div class="parent-stats-grid">
+                <article class="parent-stat-card">
+                    <div class="parent-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="1.8"/><path d="M6 16c.7-1.4 1.6-2 2.5-2s1.8.6 2.5 2M14 10h4M14 14h4"/></svg></div>
+                    <div><span>STUDENT ID</span><h3 id="parentStudentId">â€”</h3></div>
+                </article>
+
+                <article class="parent-stat-card">
+                    <div class="parent-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/></svg></div>
+                    <div><span>ATTENDANCE</span><h3 id="parentAttendance">â€”</h3></div>
+                </article>
+
+                <article class="parent-stat-card">
+                    <div class="parent-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m2 9 10-6 10 6-10 6-10-6Z"/><path d="M6 12v5c3.8 3 8.2 3 12 0v-5M22 9v6"/></svg></div>
+                    <div><span>PERFORMANCE</span><h3 id="parentPerformance">â€”</h3></div>
+                </article>
+
+                <article class="parent-stat-card">
+                    <div class="parent-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                    <div><span>STATUS</span><h3 id="parentStatus">â€”</h3></div>
+                </article>
+
+                <article class="parent-stat-card">
+                    <div class="parent-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M7 6V4h10v2M16 15h2"/></svg></div>
+                    <div><span>FEES BALANCE</span><h3 id="parentFees">â€”</h3></div>
+                </article>
+
+                <article class="parent-stat-card">
+                    <div class="parent-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                    <div><span>LAST ARRIVAL</span><h3 id="parentArrival">â€”</h3></div>
+                </article>
+            </div>
+
+            <div class="parent-subject-section">
+                <div class="parent-section-heading">
+                    <div>
+                        <span>ACADEMIC SUBJECTS</span>
+                        <p>Subjects registered for this student</p>
+                    </div>
+                </div>
+                <div id="parentSubjects" class="parent-subject-grid"></div>
+            </div>
+
+            <p class="parent-dashboard-footer">
+                PRIVATE STUDENT INFORMATION Â· AUTHORIZED PARENT ACCESS
+            </p>
+
+        </section>
+
         <!-- ================= INFORMATION CARDS ================= -->
 
         <section style="
@@ -773,78 +865,176 @@
     </footer>
 
 
-    <!-- ================= LOGIN SCRIPT ================= -->
-
+    <!-- ================= PARENT AUTHENTICATION ================= -->
     <script>
+        const loginButton = document.getElementById("parentLoginBtn");
+        const loginMessage = document.getElementById("parentMessage");
+        const loginSection = document.getElementById("parentLoginSection");
+        const dashboard = document.getElementById("parentDashboard");
 
-        const loginButton =
-            document.getElementById(
-                "parentLoginBtn"
-            );
+                function showParentStudent(student) {
+            document.getElementById("parentStudentName").textContent =
+                student.name || "Student";
 
+            document.getElementById("parentStudentClass").textContent =
+                student.className || "";
 
-        const message =
-            document.getElementById(
-                "parentMessage"
-            );
+            document.getElementById("parentStudentId").textContent =
+                student.id || "â€”";
 
+            document.getElementById("parentAttendance").textContent =
+                student.attendance || "Not recorded";
 
-        loginButton.addEventListener(
-            "click",
-            function () {
+            document.getElementById("parentPerformance").textContent =
+                student.performance || "Not available";
 
-                const studentID =
-                    document.getElementById(
-                        "parentStudentID"
-                    ).value.trim();
+            document.getElementById("parentStatus").textContent =
+                student.status || "ACTIVE";
 
+            document.getElementById("parentFees").textContent =
+                "UGX " + Number(student.feesBalance || 0).toLocaleString();
 
-                const password =
-                    document.getElementById(
-                        "parentPassword"
-                    ).value.trim();
+            document.getElementById("parentArrival").textContent =
+                [student.arrivalDate, student.arrivalTime]
+                    .filter(Boolean).join(" Â· ") || "Not recorded";
 
+            const initials = String(student.name || "Student")
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part.charAt(0))
+                .join("")
+                .toUpperCase() || "S";
 
-                if (!studentID || !password) {
+            const profilePhoto = document.getElementById("parentProfilePhoto");
+            const photoFallback = document.getElementById("parentPhotoFallback");
 
-                    message.textContent =
-                        "Please enter Student ID and password.";
+            photoFallback.textContent = initials;
+            profilePhoto.hidden = true;
 
-                    message.style.color =
-                        "#ff9b9b";
+            profilePhoto.onload = () => {
+                profilePhoto.hidden = false;
+                photoFallback.hidden = true;
+            };
 
-                    return;
+            profilePhoto.onerror = () => {
+                profilePhoto.hidden = true;
+                photoFallback.hidden = false;
+            };
 
-                }
-
-
-                /*
-                    This is the front-end interface.
-                    Real authentication should be
-                    connected to your database/server.
-                */
-
-
-                message.textContent =
-                    "Checking authorized access...";
-
-                message.style.color =
-                    "#70adff";
-
-
-                setTimeout(function () {
-
-                    message.textContent =
-                        "Login system ready. Connect your student database to verify accounts.";
-
-                    message.style.color =
-                        "#91a9c9";
-
-                }, 800);
-
+            if (student.photo) {
+                profilePhoto.src = student.photo;
+            } else {
+                profilePhoto.removeAttribute("src");
+                photoFallback.hidden = false;
             }
-        );
 
+            const coverPhoto = document.getElementById("parentCoverImage");
+            coverPhoto.hidden = true;
+
+            coverPhoto.onload = () => {
+                coverPhoto.hidden = false;
+            };
+
+            coverPhoto.onerror = () => {
+                coverPhoto.hidden = true;
+            };
+
+            if (student.coverPhoto) {
+                coverPhoto.src = student.coverPhoto;
+            } else {
+                coverPhoto.removeAttribute("src");
+            }
+
+            const subjectGrid = document.getElementById("parentSubjects");
+            subjectGrid.replaceChildren();
+
+            const subjects = Array.isArray(student.subjects)
+                ? student.subjects
+                : [];
+
+            if (subjects.length) {
+                subjects.forEach(item => {
+                    const card = document.createElement("div");
+                    card.className = "parent-subject-card";
+
+                    const name = document.createElement("span");
+                    name.className = "parent-subject-name";
+
+                    const subjectName = typeof item === "string"
+                        ? item
+                        : (item && item.subject ? item.subject : "Subject");
+
+                    name.textContent = subjectName;
+                    card.appendChild(name);
+
+                    if (item && typeof item === "object") {
+                        const details = [item.mark, item.grade]
+                            .filter(Boolean)
+                            .join(" Â· ");
+
+                        if (details) {
+                            const result = document.createElement("small");
+                            result.className = "parent-subject-result";
+                            result.textContent = details;
+                            card.appendChild(result);
+                        }
+                    }
+
+                    subjectGrid.appendChild(card);
+                });
+            } else {
+                const empty = document.createElement("p");
+                empty.className = "parent-empty";
+                empty.textContent = "No subject records available.";
+                subjectGrid.appendChild(empty);
+            }
+
+            loginSection.hidden = true;
+            dashboard.hidden = false;
+            loginMessage.textContent = "";
+        }
+async function checkParentSession() {
+            try {
+                const response = await fetch("/api/parent/me", { credentials: "same-origin", cache: "no-store" });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.student) showParentStudent(data.student);
+                }
+            } catch (_) {}
+        }
+
+        loginButton.addEventListener("click", async function () {
+            const studentID = document.getElementById("parentStudentID").value.trim();
+            const password = document.getElementById("parentPassword").value;
+            if (!studentID || !password) {
+                loginMessage.textContent = "Enter the Student ID and parent portal password.";
+                return;
+            }
+            loginButton.disabled = true;
+            loginMessage.textContent = "Verifying parent access…";
+            try {
+                const response = await fetch("/api/parent-login", {
+                    method: "POST", credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ studentID, password })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || "Parent login failed.");
+                showParentStudent(data.student);
+            } catch (error) {
+                loginMessage.textContent = error.message || "Unable to verify parent access.";
+            } finally {
+                loginButton.disabled = false;
+            }
+        });
+
+        document.getElementById("parentLogoutBtn").addEventListener("click", async () => {
+            try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); }
+            finally { location.reload(); }
+        });
+
+        checkParentSession();
     </script>
 
 </body>
