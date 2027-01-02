@@ -8,11 +8,12 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>QR Generator | School QR System</title>
+    <title>QR Generator | LearnerGrid</title>
 
     <link rel="stylesheet" href="style.css">
+    <script src="staff-auth.js"></script>
 
-   <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+   <script src="qrcode.min.js"></script>
 
 </head>
 
@@ -479,7 +480,7 @@
                     align-items:center;
                     justify-content:center;
 
-                    padding:20px;
+                    padding:36px;
 
                     border-radius:20px;
 
@@ -1087,8 +1088,9 @@ generateBtn.addEventListener(
            with that student's ID.
         */
 
+ const publicOrigin = "https://my-qrcode-1.onrender.com";
  const qrData =
-    "https://learnergrid.onrender.com/student.html?id=" +
+    publicOrigin + "/student.html?id=" +
     encodeURIComponent(student.id);
 
         qrcode.innerHTML = "";
@@ -1103,11 +1105,11 @@ generateBtn.addEventListener(
 
                     text: qrData,
 
-                    width:230,
+                    width:320,
 
-                    height:230,
+                    height:320,
 
-                    colorDark:"#07152b",
+                    colorDark:"#000000",
 
                     colorLight:"#ffffff",
 
@@ -1180,95 +1182,57 @@ generateBtn.addEventListener(
    DOWNLOAD QR
    ===================================================== */
 
-downloadBtn.addEventListener(
-    "click",
-    function() {
+downloadBtn.addEventListener("click", async function () {
+    const sourceCanvas = qrcode.querySelector("canvas");
+    const sourceImage = qrcode.querySelector("img");
+    const source = sourceCanvas || sourceImage;
 
-        const image =
-            qrcode.querySelector(
-                "img"
-            );
-
-
-        const canvas =
-            qrcode.querySelector(
-                "canvas"
-            );
-
-
-        let imageURL = null;
-
-
-        if (image) {
-
-            imageURL =
-                image.src;
-
-        }
-
-
-        else if (canvas) {
-
-            imageURL =
-                canvas.toDataURL(
-                    "image/png"
-                );
-
-        }
-
-
-
-        if (!imageURL) {
-
-            message.textContent =
-                "Generate a QR code first.";
-
-
-            message.style.color =
-                "#ff9b9b";
-
-
-            return;
-
-        }
-
-
-
-        const link =
-            document.createElement(
-                "a"
-            );
-
-
-        link.href =
-            imageURL;
-
-
-        link.download =
-            "student-"
-            +
-            studentID.value
-            +
-            "-qr-code.png";
-
-
-        document.body.appendChild(
-            link
-        );
-
-
-        link.click();
-
-
-        link.remove();
-
+    if (!source) {
+        message.textContent = "Generate a QR code first.";
+        message.style.color = "#ff9b9b";
+        return;
     }
-);
+
+    try {
+        if (sourceImage && !sourceCanvas && typeof sourceImage.decode === "function") {
+            await sourceImage.decode();
+        }
+
+        const sourceWidth = sourceCanvas ? sourceCanvas.width : sourceImage.naturalWidth;
+        const sourceHeight = sourceCanvas ? sourceCanvas.height : sourceImage.naturalHeight;
+        if (!sourceWidth || !sourceHeight) throw new Error("QR image is not ready.");
+
+        // Add a clear four-module-style white quiet zone around the QR image.
+        const quietZone = Math.max(40, Math.ceil(Math.max(sourceWidth, sourceHeight) * 0.12));
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = sourceWidth + quietZone * 2;
+        exportCanvas.height = sourceHeight + quietZone * 2;
+
+        const context = exportCanvas.getContext("2d");
+        if (!context) throw new Error("Could not prepare the QR image.");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        context.imageSmoothingEnabled = false;
+        context.drawImage(source, quietZone, quietZone, sourceWidth, sourceHeight);
+
+        const link = document.createElement("a");
+        link.href = exportCanvas.toDataURL("image/png");
+        const safeID = String(studentID.value || "student").replace(/[^a-z0-9_-]/gi, "_");
+        link.download = "student-" + safeID + "-qr-code.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    } catch (error) {
+        console.error("QR download failed:", error);
+        message.textContent = "Could not prepare the QR download. Generate the code again.";
+        message.style.color = "#ff9b9b";
+    }
+});
 /* =====================================================
    START
    ===================================================== */
 
-loadStudents();
+window.LearnerGridStaffReady.then(ok => { if (ok) loadStudents(); });
 
 
 </script>

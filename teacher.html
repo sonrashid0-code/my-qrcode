@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Teacher - SMART STUDENT MANAGEMENT</title>
+    <script src="staff-auth.js"></script>
 
     <style>
         * {
@@ -493,7 +494,9 @@
                         <input
                             type="password"
                             id="studentPassword"
-                            placeholder="Create student password"
+                            placeholder="Create student password (8+ characters)"
+                            minlength="8"
+                            autocomplete="new-password"
                             required>
 
                     </div>
@@ -524,6 +527,14 @@
 
 
                     <div class="form-group">
+                        <label for="parentPassword">Parent Portal Password</label>
+                        <input type="password" id="parentPassword" minlength="8"
+                               autocomplete="new-password"
+                               placeholder="Set a password for the parent portal">
+                        <small style="color:var(--muted);margin-top:6px">Required for new parent access. When editing, leave blank to keep the existing parent password.</small>
+                    </div>
+
+                    <div class="form-group">
 
                         <label for="studentPhoto">
                             Student Photo
@@ -548,6 +559,13 @@
                                 border:3px solid var(--accent2);
                             ">
 
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentCoverPhoto">Profile Background Photo (Optional)</label>
+                        <input type="file" id="studentCoverPhoto" accept="image/jpeg,image/png,image/webp">
+                        <img id="coverPhotoPreview" src="" alt="Background photo preview"
+                             style="display:none;width:100%;max-width:260px;height:100px;object-fit:cover;border-radius:12px;margin-top:12px;border:2px solid var(--accent2)">
                     </div>
 
 
@@ -661,6 +679,9 @@ const studentPhoto =
 
 const photoPreview =
     document.getElementById("photoPreview");
+const studentCoverPhoto = document.getElementById("studentCoverPhoto");
+const coverPhotoPreview = document.getElementById("coverPhotoPreview");
+const parentPasswordInput = document.getElementById("parentPassword");
 
 let editingStudentId = null;
 
@@ -677,6 +698,8 @@ const studentId =
 
 const studentPassword =
     document.getElementById("studentPassword");
+studentPassword.required = true;
+parentPasswordInput.required = true;
 
 const parentNameInput =
     document.getElementById("parentName");
@@ -735,6 +758,20 @@ studentPhoto.addEventListener(
     }
 );
 
+studentCoverPhoto.addEventListener("change", function () {
+    const file = this.files && this.files[0];
+    if (!file) {
+        coverPhotoPreview.src = "";
+        coverPhotoPreview.style.display = "none";
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = event => {
+        coverPhotoPreview.src = event.target.result;
+        coverPhotoPreview.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+});
 
 /* =========================================================
    SUBJECT LISTS
@@ -1251,7 +1288,7 @@ studentClass.addEventListener(
 
 </div>
 
-`;             
+`;
 
             const scienceBtn =
                 document.getElementById(
@@ -1272,7 +1309,7 @@ studentClass.addEventListener(
                 document.getElementById(
                     "artsSection"
                 );
-                
+
 scienceBtn.classList.add("active");
 scienceSection.classList.add("active");
 
@@ -1843,6 +1880,9 @@ studentForm.addEventListener(
             parentPhone:
                 parentPhoneInput.value.trim(),
 
+            parentPassword:
+                parentPasswordInput.value,
+
             medicalInfo:
                 medicalInfoInput.value.trim(),
 
@@ -1898,6 +1938,10 @@ studentForm.addEventListener(
                 student.parentPhone
             );
 
+            if (student.parentPassword) {
+                formData.append("parentPassword", student.parentPassword);
+            }
+
             formData.append(
                 "medicalInfo",
                 student.medicalInfo
@@ -1921,6 +1965,10 @@ studentForm.addEventListener(
                     studentPhoto.files[0]
                 );
 
+            }
+
+            if (studentCoverPhoto.files && studentCoverPhoto.files[0]) {
+                formData.append("coverPhoto", studentCoverPhoto.files[0]);
             }
 
 
@@ -1999,12 +2047,12 @@ studentForm.addEventListener(
                 "none";
 
 
-            photoPreview.src =
-                "";
-
-            photoPreview.style.display =
-                "none";
-
+            photoPreview.src = "";
+            photoPreview.style.display = "none";
+            coverPhotoPreview.src = "";
+            coverPhotoPreview.style.display = "none";
+            studentPassword.required = true;
+            parentPasswordInput.required = true;
 
             await loadStudents();
 
@@ -2398,8 +2446,10 @@ async function editStudent(id) {
             student.className || "";
 
 
-        studentPassword.value =
-            student.password || "";
+        studentPassword.value = "";
+        studentPassword.required = false;
+        parentPasswordInput.value = "";
+        parentPasswordInput.required = false;
 
 
         parentNameInput.value =
@@ -2412,6 +2462,8 @@ async function editStudent(id) {
 
         medicalInfoInput.value =
             student.medicalInfo || "";
+        coverPhotoPreview.src = "";
+        coverPhotoPreview.style.display = "none";
 
 
         /*
@@ -2537,7 +2589,7 @@ async function deleteStudent(id) {
    INITIAL LOAD
 ========================================================= */
 
-loadStudents();
+window.LearnerGridStaffReady.then(ok => { if (ok) loadStudents(); });
 
 </script>
 

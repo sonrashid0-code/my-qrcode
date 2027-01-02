@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Login | LearnerGrid</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;padding:20px;background:#07101f;color:#edf4ff;font-family:Arial,sans-serif}
+    .login-card{width:min(100%,430px);padding:30px;border:1px solid #263a5c;border-radius:22px;background:#101d34;box-shadow:0 24px 70px #0008}
+    .login-card h1{font-size:27px;margin:0 0 8px}.muted{color:#a7b7d2;line-height:1.55}
+    label{display:block;margin:18px 0 7px;color:#c7d5eb;font-weight:700}
+    input{width:100%;padding:13px;border:1px solid #344a70;border-radius:10px;background:#081428;color:#fff;font-size:16px}
+    button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:10px;background:linear-gradient(90deg,#315fe7,#168fc5);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+    #loginMessage{min-height:22px;margin-top:14px;text-align:center;color:#ffb1b1}
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <p style="letter-spacing:2px;color:#70b7ff;font-weight:800;font-size:12px">LEARNERGRID · STAFF ACCESS</p>
+    <h1>Staff sign in</h1>
+    <p class="muted">Sign in with your school administrator or teacher account to open the protected dashboard.</p>
+    <form id="staffLoginForm">
+      <label for="username">Staff ID / Username</label>
+      <input id="username" name="username" autocomplete="username" required maxlength="100">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+      <button id="loginButton" type="submit">SIGN IN</button>
+    </form>
+    <div id="loginMessage" role="status" aria-live="polite"></div>
+    <p class="muted" style="font-size:12px;margin-top:18px">If you do not have a staff account, contact the school administrator.</p>
+  </main>
+  <script>
+    const form = document.getElementById("staffLoginForm");
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginButton");
+    function safeNext() {
+      const raw = new URLSearchParams(location.search).get("next") || "/teacher.html";
+      const url = new URL(raw, location.origin);
+      const allowed = new Set(["/teacher.html", "/teachers.html", "/qr-generator.html", "/tracking.html"]);
+      return url.origin === location.origin && allowed.has(url.pathname)
+        ? url.pathname + url.search + url.hash : "/teacher.html";
+    }
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then(async r => { if (r.ok) { const d = await r.json(); if (["admin", "teacher"].includes(d.user?.role)) location.replace(safeNext()); } })
+      .catch(() => {});
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      message.textContent = "Checking account…";
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("username").value.trim(),
+            password: document.getElementById("password").value
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Sign in failed.");
+        location.replace(safeNext());
+      } catch (error) {
+        message.textContent = error.message || "Unable to sign in.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
